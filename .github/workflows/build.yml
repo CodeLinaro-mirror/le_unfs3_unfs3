@@ -6,7 +6,7 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -28,7 +28,7 @@ jobs:
           mkdir $NAME
           make install DESTDIR=`pwd`/$NAME
           tar -acf $NAME.tar.xz $NAME
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: Linux (Ubuntu)
           path: build/unfs3-*.tar.xz
@@ -39,7 +39,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
       - name: Install dependencies
         run: |
@@ -53,7 +53,7 @@ jobs:
         run: |
           mkdir build
           cd build
-          ../configure --prefix=/usr
+          ../configure
       - name: DEBUG
         run: echo | gcc -dM -E -
       - name: DEBUG
@@ -68,7 +68,46 @@ jobs:
           mkdir $NAME
           make install DESTDIR=`pwd`/$NAME
           tar -acf $NAME.tar.xz $NAME
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: Windows
+          path: build/unfs3-*.tar.xz
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download libtirpc
+        run: |
+          git clone git://git.linux-nfs.org/projects/steved/libtirpc.git
+      - name: Build libtirpc
+        run: |
+          autoreconf -ivf
+          ./configure --prefix=/usr
+          make
+        working-directory: libtirpc
+      - name: Install libtirpc
+        run: |
+          make install
+        working-directory: libtirpc
+      - name: Bootstrap
+        run: ./bootstrap
+      - name: Configure
+        run: |
+          mkdir build
+          cd build
+          ../configure --prefix=/usr
+      - name: Build
+        working-directory: build
+        run: make
+      - name: Install
+        working-directory: build
+        run: |
+          NAME=unfs3-`arch`-g`git rev-parse --short HEAD`
+          mkdir $NAME
+          make install DESTDIR=`pwd`/$NAME
+          tar -acf $NAME.tar.xz $NAME
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS
           path: build/unfs3-*.tar.xz
