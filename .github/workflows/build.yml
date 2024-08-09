@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: |
           pacman --sync --noconfirm --needed \
-            make gcc autotools flex git
+            make mingw-w64-x86_64-toolchain autotools
           pacman --sync --noconfirm --needed \
             libtirpc-devel
       - name: Bootstrap
@@ -77,6 +77,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          brew install autoconf automake libtool
       - name: Download libtirpc
         run: |
           git clone git://git.linux-nfs.org/projects/steved/libtirpc.git
