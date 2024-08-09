@@ -690,10 +690,10 @@ static int socket_domain(int sock)
     return domain;
 #elif defined(SO_PROTOCOL_INFO)
     WSAPROTOCOL_INFO info;
-    socklen_t len;
+    int len;
 
     len = sizeof(info);
-    if (getsockopt(sock, SOL_SOCKET, SO_PROTOCOL_INFO, &info, &len))
+    if (getsockopt(sock, SOL_SOCKET, SO_PROTOCOL_INFO, (char*)&info, &len))
 	return -1;
 
     return info.iAddressFamily;
